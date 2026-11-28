@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <iostream>
 #include <raylib.h>
 #include <raymath.h>
@@ -57,15 +58,35 @@ void reflectBallOnFaceCollision([[maybe_unused]] Ball& ball, Rectangle& player)
                 &collisionPoint
             ))) {
 
-        Ball ballHit{
-            .pos = {collisionPoint.x, collisionPoint.y},
-            .vel = {0, 0},
-            .radius = ball.radius,
-            .color = RED
-        };
+        // // For debugging ball collision with players
+        // Ball ballHit{
+        //     .pos = {collisionPoint.x, collisionPoint.y},
+        //     .vel = {0, 0},
+        //     .radius = ball.radius,
+        //     .color = RED
+        // };
+        //
+        // DrawCircleV(ballHit.pos, ballHit.radius, ballHit.color);
 
-        DrawCircleV(ballHit.pos, ballHit.radius, ballHit.color);
+        // Reflect ball on X depending on where the ball hit the player
+        float relativeYPos{ball.pos.y - player.y};
+        float normRelativeYPos{2 * (relativeYPos / player.height) - 1};
+        float clampedRelativeYPos{Clamp(normRelativeYPos, -1, 1)};
+
+        float bounceAngleModifer{60.0f};
+        float maxBounceAngle{bounceAngleModifer * DEG2RAD};
+        float bounceAngle{clampedRelativeYPos * maxBounceAngle};
+
         ball.vel.x = -ball.vel.x;
+        ball.vel = Vector2Rotate(ball.vel, bounceAngle);
+
+        // Prevent Weird endless steep ball bounce angle
+        float speed{Vector2Length(ball.vel)};
+        float steepAnglePreventModifer{2.0f};
+        float maxY{std::abs(ball.vel.x) * steepAnglePreventModifer};
+
+        ball.vel.y = Clamp(ball.vel.y, -maxY, maxY);
+        ball.vel = Vector2Scale(Vector2Normalize(ball.vel), speed);
     }
 
     // Reflect ball on Top and Bottom faces of player
@@ -200,7 +221,7 @@ int main(void)
             {static_cast<float>(rand()) / static_cast<float>(-RAND_MAX),
              static_cast<float>(rand()) / static_cast<float>(RAND_MAX)}
         ),
-        1200.0f
+        2000.0f
     );
 
     theBall.radius = 20.00f;
@@ -243,6 +264,10 @@ int main(void)
         float rightPlayerCenter{rightPlayer.height / 2};
         rightPlayer.y = theBall.pos.y - rightPlayerCenter;
 
+        // Left Player AI
+        // float leftPlayerCenter{leftPlayer.height / 2};
+        // leftPlayer.y = theBall.pos.y - leftPlayerCenter + 61.0f;
+
         // Ball Relection
         reflectBallOnFaceCollision(theBall, leftPlayer);
         reflectBallOnFaceCollision(theBall, rightPlayer);
@@ -258,7 +283,7 @@ int main(void)
         );
 
         // Player movement
-        float playerMovementSpeed{1000 * GetFrameTime()};
+        float playerMovementSpeed{1500 * GetFrameTime()};
         if (IsKeyDown(KEY_W)) {
             leftPlayer.y -= playerMovementSpeed;
         }
