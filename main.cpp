@@ -17,7 +17,7 @@ void reflectBallOnFaceCollision([[maybe_unused]] Ball& ball, Rectangle& player)
 {
     // it's ball.pos as first point and ball.pos + ball.vel as second point
     [[maybe_unused]]
-    Vector2 nextBallPos{
+    Vector2 nextBallPos {
         Vector2Add(ball.pos, Vector2Scale(ball.vel, GetFrameTime()))
     };
 
@@ -28,13 +28,13 @@ void reflectBallOnFaceCollision([[maybe_unused]] Ball& ball, Rectangle& player)
         return;
 
     // Get the line of Top face of player
-    Vector2 topLeftCorner{player.x, player.y};
-    Vector2 topRightCorner{player.x + player.width, player.y};
+    Vector2 topLeftCorner {player.x, player.y};
+    Vector2 topRightCorner {player.x + player.width, player.y};
     DrawLineV(topLeftCorner, topRightCorner, RED);
 
     // Get the line of Bottom face of player
-    Vector2 bottomLeftCorner{player.x, player.y + player.height};
-    Vector2 bottomRightCorner{
+    Vector2 bottomLeftCorner {player.x, player.y + player.height};
+    Vector2 bottomRightCorner {
         player.x + player.width, player.y + player.height
     };
     DrawLineV(bottomLeftCorner, bottomRightCorner, RED);
@@ -69,21 +69,21 @@ void reflectBallOnFaceCollision([[maybe_unused]] Ball& ball, Rectangle& player)
         // DrawCircleV(ballHit.pos, ballHit.radius, ballHit.color);
 
         // Reflect ball on X depending on where the ball hit the player
-        float relativeYPos{ball.pos.y - player.y};
-        float normRelativeYPos{2 * (relativeYPos / player.height) - 1};
-        float clampedRelativeYPos{Clamp(normRelativeYPos, -1, 1)};
+        float relativeYPos {ball.pos.y - player.y};
+        float normRelativeYPos {2 * (relativeYPos / player.height) - 1};
+        float clampedRelativeYPos {Clamp(normRelativeYPos, -1, 1)};
 
-        float bounceAngleModifer{60.0f};
-        float maxBounceAngle{bounceAngleModifer * DEG2RAD};
-        float bounceAngle{clampedRelativeYPos * maxBounceAngle};
+        float bounceAngleModifer {60.0f};
+        float maxBounceAngle {bounceAngleModifer * DEG2RAD};
+        float bounceAngle {clampedRelativeYPos * maxBounceAngle};
 
         ball.vel.x = -ball.vel.x;
         ball.vel = Vector2Rotate(ball.vel, bounceAngle);
 
         // Prevent Weird endless steep ball bounce angle
-        float speed{Vector2Length(ball.vel)};
-        float steepAnglePreventModifer{2.0f};
-        float maxY{std::abs(ball.vel.x) * steepAnglePreventModifer};
+        float speed {Vector2Length(ball.vel)};
+        float steepAnglePreventModifer {2.0f};
+        float maxY {std::abs(ball.vel.x) * steepAnglePreventModifer};
 
         ball.vel.y = Clamp(ball.vel.y, -maxY, maxY);
         ball.vel = Vector2Scale(Vector2Normalize(ball.vel), speed);
@@ -101,7 +101,7 @@ void reflectBallOnFaceCollision([[maybe_unused]] Ball& ball, Rectangle& player)
                 &collisionPoint
             ))) {
 
-        Ball ballHit{
+        Ball ballHit {
             .pos = {collisionPoint.x, collisionPoint.y},
             .vel = {0, 0},
             .radius = ball.radius,
@@ -170,8 +170,8 @@ int main(void)
     int displayHeight = GetMonitorHeight(currentMonitorIdx);
 
     // GameWindow
-    int gameWindowWidth{displayWidth - 200};
-    int gameWindowHeight{displayHeight - 200};
+    int gameWindowWidth {displayWidth - 200};
+    int gameWindowHeight {displayHeight - 200};
 
     SetWindowSize(gameWindowWidth, gameWindowHeight);
     SetWindowPosition(
@@ -180,26 +180,28 @@ int main(void)
     );
 
     // Scoreboard
-    int leftPlayerScore{};
+    int leftPlayerScore {};
     std::string leftScoreBoardNum = std::to_string(leftPlayerScore);
 
-    int rightPlayerScore{};
+    int rightPlayerScore {};
     std::string rightScoreBoardNum = std::to_string(rightPlayerScore);
 
     // PLAYERS
-    constexpr int playersHeight{200};
-    constexpr int playersWidth{30};
+    constexpr int playersHeight {200};
+    constexpr int playersWidth {30};
 
     // left player
-    constexpr int playerLeftOffset{100};
-    Rectangle leftPlayer{};
+    constexpr int playerLeftOffset {100};
+    Rectangle leftPlayer {};
     leftPlayer.height = playersHeight;
     leftPlayer.width = playersWidth;
     leftPlayer.x = playerLeftOffset;
     leftPlayer.y = static_cast<float>(gameWindowHeight) / 2.0f;
 
     // right player
-    const float playerRightOffset{static_cast<float>(gameWindowWidth) - 130.0f};
+    const float playerRightOffset {
+        static_cast<float>(gameWindowWidth) - 130.0f
+    };
     Rectangle rightPlayer;
     rightPlayer.height = playersHeight;
     rightPlayer.width = playersWidth;
@@ -209,7 +211,7 @@ int main(void)
     Ball theBall;
 
     // starting position
-    Vector2 centerOfGameWindow{
+    Vector2 centerOfGameWindow {
         static_cast<float>(gameWindowWidth) / 2.0f,
         static_cast<float>(gameWindowHeight) / 2.0f
     };
@@ -261,7 +263,7 @@ int main(void)
         );
 
         // Right Player AI
-        float rightPlayerCenter{rightPlayer.height / 2};
+        float rightPlayerCenter {rightPlayer.height / 2};
         rightPlayer.y = theBall.pos.y - rightPlayerCenter;
 
         // Left Player AI
@@ -273,17 +275,17 @@ int main(void)
         reflectBallOnFaceCollision(theBall, rightPlayer);
 
         [[maybe_unused]]
-        float leftPlayerBottomShoulderHitPoint{theBall.pos.y - 210.0f};
+        float leftPlayerBottomShoulderHitPoint {theBall.pos.y - 210.0f};
 
         [[maybe_unused]]
-        float leftPlayerTopShoulderHitPoint{theBall.pos.y + 10.0f};
+        float leftPlayerTopShoulderHitPoint {theBall.pos.y + 10.0f};
 
         reflectBallOnAnyWallTouch(
             theBall, static_cast<float>(gameWindowHeight)
         );
 
         // Player movement
-        float playerMovementSpeed{1500 * GetFrameTime()};
+        float playerMovementSpeed {1500 * GetFrameTime()};
         if (IsKeyDown(KEY_W)) {
             leftPlayer.y -= playerMovementSpeed;
         }
