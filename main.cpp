@@ -1,8 +1,6 @@
 #include "Ball.h"
-#include <cstdlib>
-#include <iostream>
+#include "WindowManager.h"
 #include <raylib.h>
-#include <raymath.h>
 #include <string>
 
 bool hasPlayerScored(const Ball& ball, const Rectangle& scoreArea)
@@ -37,27 +35,8 @@ void drawPlayers(
 
 int main(void)
 {
+    WindowManager windowManager {};
 
-    // Window Initialization
-    InitWindow(100, 100, "Pong first try");
-    SetTargetFPS(60);
-
-    // Current Display
-    int currentMonitorIdx = GetCurrentMonitor();
-    int displayWidth = GetMonitorWidth(currentMonitorIdx);
-    int displayHeight = GetMonitorHeight(currentMonitorIdx);
-
-    // GameWindow
-    int gameWindowWidth {displayWidth - 200};
-    int gameWindowHeight {displayHeight - 200};
-
-    SetWindowSize(gameWindowWidth, gameWindowHeight);
-    SetWindowPosition(
-        (displayWidth - gameWindowWidth) / 2,
-        (displayHeight - gameWindowHeight) / 2
-    );
-
-    // Scoreboard
     int leftPlayerScore {};
     std::string leftScoreBoardNum = std::to_string(leftPlayerScore);
 
@@ -74,22 +53,18 @@ int main(void)
     leftPlayer.height = playersHeight;
     leftPlayer.width = playersWidth;
     leftPlayer.x = playerLeftOffset;
-    leftPlayer.y = static_cast<float>(gameWindowHeight) / 2.0f;
+    leftPlayer.y = windowManager.getGameWindowCenter().y;
 
     // right player
     const float playerRightOffset {
-        static_cast<float>(gameWindowWidth) - 130.0f
+        static_cast<float>(windowManager.getGameWindowWidth()) - 130.0f
     };
     Rectangle rightPlayer;
     rightPlayer.height = playersHeight;
     rightPlayer.width = playersWidth;
     rightPlayer.x = playerRightOffset;
-    rightPlayer.y = static_cast<float>(gameWindowHeight) / 2.0f;
+    rightPlayer.y = windowManager.getGameWindowCenter().y;
 
-    Vector2 centerOfGameWindow {
-        static_cast<float>(gameWindowWidth) / 2.0f,
-        static_cast<float>(gameWindowHeight) / 2.0f
-    };
     Vector2 randomAngledVel {Vector2Scale(
         Vector2Normalize(
             {static_cast<float>(rand()) / static_cast<float>(-RAND_MAX),
@@ -99,22 +74,25 @@ int main(void)
     )};
 
     Ball theBall {};
-    theBall.setPosition(centerOfGameWindow);
+    theBall.setPosition(windowManager.getGameWindowCenter());
     theBall.setColor(WHITE);
     theBall.setRadius(20.0f);
     theBall.setVelocity(randomAngledVel);
 
     // Score Boundries
     Rectangle leftScoreBoundry;
-    leftScoreBoundry.height = static_cast<float>(gameWindowHeight);
+    leftScoreBoundry.height
+        = static_cast<float>(windowManager.getGameWindowHeight());
     leftScoreBoundry.width = 2.0f;
     leftScoreBoundry.x = 0;
     leftScoreBoundry.y = 0;
 
     Rectangle rightScoreBoundry;
-    rightScoreBoundry.height = static_cast<float>(gameWindowHeight);
+    rightScoreBoundry.height
+        = static_cast<float>(windowManager.getGameWindowHeight());
     rightScoreBoundry.width = 2.0f;
-    rightScoreBoundry.x = static_cast<float>(gameWindowWidth) - 2.0f;
+    rightScoreBoundry.x
+        = static_cast<float>(windowManager.getGameWindowWidth()) - 2.0f;
     rightScoreBoundry.y = 0;
 
     // GameLoop updating each frame
@@ -128,7 +106,10 @@ int main(void)
         rightScoreBoardNum = std::to_string(rightPlayerScore);
 
         // Drawing
-        drawScoreBoard(gameWindowWidth, leftScoreBoardNum, rightScoreBoardNum);
+        drawScoreBoard(
+            windowManager.getGameWindowWidth(), leftScoreBoardNum,
+            rightScoreBoardNum
+        );
         drawPlayers(leftPlayer, BLUE, rightPlayer, RED);
         theBall.draw();
 
@@ -153,7 +134,9 @@ int main(void)
         // [[maybe_unused]]
         // float leftPlayerTopShoulderHitPoint {theBall.pos.y + 10.0f};
 
-        theBall.reflectOnWall(static_cast<float>(gameWindowHeight));
+        theBall.reflectOnWall(
+            static_cast<float>(windowManager.getGameWindowHeight())
+        );
 
         // Player movement
         float playerMovementSpeed {1500 * GetFrameTime()};
@@ -169,13 +152,13 @@ int main(void)
         if (hasPlayerScored(theBall, rightScoreBoundry)) {
             leftPlayerScore += 1;
             // restart the game
-            theBall.setPosition(centerOfGameWindow);
+            theBall.setPosition(windowManager.getGameWindowCenter());
         }
 
         if (hasPlayerScored(theBall, leftScoreBoundry)) {
             rightPlayerScore += 1;
             // restart the game
-            theBall.setPosition(centerOfGameWindow);
+            theBall.setPosition(windowManager.getGameWindowCenter());
         }
 
         EndDrawing();

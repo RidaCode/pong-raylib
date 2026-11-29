@@ -68,7 +68,7 @@ class Ball {
         m_color = color;
     }
 
-    void setPosition(Vector2& pos)
+    void setPosition(const Vector2& pos)
     {
         m_pos = pos;
     }
