@@ -1,6 +1,8 @@
 #pragma once
+#include "Player.h"
 #include <iostream>
 #include <raylib.h>
+
 class WindowManager {
   public:
     WindowManager()
@@ -31,6 +33,11 @@ class WindowManager {
             (displayWidth - gameWindowWidth) / 2,
             (displayHeight - gameWindowHeight) / 2
         );
+    };
+
+    ~WindowManager()
+    {
+        CloseWindow();
     };
 
     // Display
@@ -82,6 +89,8 @@ class WindowManager {
         std::cout << "getGameWindowCeterXY(): " << getGameWindowCenter().x
                   << '/' << getGameWindowCenter().y << std::endl;
     }
+
+    friend class Player;
 
   private:
     // Display
