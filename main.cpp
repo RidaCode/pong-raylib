@@ -1,4 +1,5 @@
 #include "Ball.h"
+#include "Player.h"
 #include "WindowManager.h"
 #include <raylib.h>
 #include <string>
@@ -43,27 +44,8 @@ int main(void)
     int rightPlayerScore {};
     std::string rightScoreBoardNum = std::to_string(rightPlayerScore);
 
-    // PLAYERS
-    constexpr int playersHeight {200};
-    constexpr int playersWidth {30};
-
-    // left player
-    constexpr int playerLeftOffset {100};
-    Rectangle leftPlayer {};
-    leftPlayer.height = playersHeight;
-    leftPlayer.width = playersWidth;
-    leftPlayer.x = playerLeftOffset;
-    leftPlayer.y = windowManager.getGameWindowCenter().y;
-
-    // right player
-    const float playerRightOffset {
-        static_cast<float>(windowManager.getGameWindowWidth()) - 130.0f
-    };
-    Rectangle rightPlayer;
-    rightPlayer.height = playersHeight;
-    rightPlayer.width = playersWidth;
-    rightPlayer.x = playerRightOffset;
-    rightPlayer.y = windowManager.getGameWindowCenter().y;
+    Player leftPlayer {windowManager};
+    Player rightPlayer {windowManager};
 
     Vector2 randomAngledVel {Vector2Scale(
         Vector2Normalize(
@@ -110,23 +92,26 @@ int main(void)
             windowManager.getGameWindowWidth(), leftScoreBoardNum,
             rightScoreBoardNum
         );
-        drawPlayers(leftPlayer, BLUE, rightPlayer, RED);
+        drawPlayers(
+            leftPlayer.getShape(), leftPlayer.getColor(),
+            rightPlayer.getShape(), rightPlayer.getColor()
+        );
         theBall.draw();
 
         // Ball Movement
         theBall.move();
 
         // Right Player AI
-        float rightPlayerCenter {rightPlayer.height / 2};
-        rightPlayer.y = theBall.getPosition().y - rightPlayerCenter;
+        float rightPlayerCenter {rightPlayer.getShape().height / 2};
+        rightPlayer.getShape().y = theBall.getPosition().y - rightPlayerCenter;
 
         // Left Player AI
         // float leftPlayerCenter{leftPlayer.height / 2};
         // leftPlayer.y = theBall.pos.y - leftPlayerCenter + 61.0f;
 
         // Ball Relection
-        theBall.reflectOnPlayer(leftPlayer);
-        theBall.reflectOnPlayer(rightPlayer);
+        theBall.reflectOnPlayer(leftPlayer.getShape());
+        theBall.reflectOnPlayer(rightPlayer.getShape());
 
         // [[maybe_unused]]
         // float leftPlayerBottomShoulderHitPoint {theBall.pos.y - 210.0f};
@@ -139,13 +124,13 @@ int main(void)
         );
 
         // Player movement
-        float playerMovementSpeed {1500 * GetFrameTime()};
+        leftPlayer.setMovementSpeed(1500);
         if (IsKeyDown(KEY_W)) {
-            leftPlayer.y -= playerMovementSpeed;
+            leftPlayer.getShape().y -= leftPlayer.getMovementSpeed();
         }
 
         if (IsKeyDown(KEY_S)) {
-            leftPlayer.y += playerMovementSpeed;
+            leftPlayer.getShape().y += leftPlayer.getMovementSpeed();
         }
 
         // Scoring Mechanics
