@@ -60,20 +60,19 @@ int main(void)
     };
 
     // Score Boundries
-    Rectangle leftScoreBoundry;
-    leftScoreBoundry.height
-        = static_cast<float>(windowManager.getGameWindowHeight());
-    leftScoreBoundry.width = 2.0f;
-    leftScoreBoundry.x = 0;
-    leftScoreBoundry.y = 0;
+    Rectangle leftScoreBoundry {
+        .x {0},
+        .y {0},
+        .width {2.0f},
+        .height {static_cast<float>(windowManager.getGameWindowHeight())}
+    };
 
-    Rectangle rightScoreBoundry;
-    rightScoreBoundry.height
-        = static_cast<float>(windowManager.getGameWindowHeight());
-    rightScoreBoundry.width = 2.0f;
-    rightScoreBoundry.x
-        = static_cast<float>(windowManager.getGameWindowWidth()) - 2.0f;
-    rightScoreBoundry.y = 0;
+    Rectangle rightScoreBoundry {
+        .x {static_cast<float>(windowManager.getGameWindowWidth()) - 2.0f},
+        .y {0},
+        .width {2.0f},
+        .height {static_cast<float>(windowManager.getGameWindowHeight())}
+    };
 
     // GameLoop updating each frame
     while (!WindowShouldClose()) {
