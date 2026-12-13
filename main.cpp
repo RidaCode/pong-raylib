@@ -55,11 +55,9 @@ int main(void)
         2000.0f
     )};
 
-    Ball theBall {};
-    theBall.setPosition(windowManager.getGameWindowCenter());
-    theBall.setColor(WHITE);
-    theBall.setRadius(20.0f);
-    theBall.setVelocity(randomAngledVel);
+    Ball theBall {
+        WHITE, windowManager.getGameWindowCenter(), randomAngledVel, 20.0f
+    };
 
     // Score Boundries
     Rectangle leftScoreBoundry;
